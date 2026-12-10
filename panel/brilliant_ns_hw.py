@@ -1,13 +1,15 @@
 #!/usr/bin/python3.10
-"""On-Panel Hardware Backlight, Non-Exclusive Input Wake, fb0 Screenshot & Stock-UI Rollback.
+"""On-Panel Hardware Backlight, MIPI-DSI Unblank Guard, Non-Exclusive Input Wake & Stock-UI Rollback.
 
 Runs on 127.0.0.1:8765 alongside `/usr/bin/qmlscene -platform eglfs` on Brilliant panels.
 - Leaves `message_bus.service`, physical relays, BLE mesh, and `seat1` (`brilliant_captouch`)
   physical sliders 100% untouched.
-- Opens `/dev/input/event0` (LCD touch) and `/dev/input/event1` (capacitive sliders) with
-  `O_RDONLY | O_NONBLOCK` (NEVER `EVIOCGRAB`) to wake `/sys/class/backlight/backlight_lcd`
-  while keeping `/sys/class/graphics/fb0/blank` unblanked when awake.
-- Zero external dependencies (pure Python 3.10 stdlib).
+- Intercepts stock `hardware.ini` MIPI-DSI blanking (`mipi_dsi_disable` in `/dev/kmsg`) and
+  immediately writes `0` to `/sys/class/graphics/fb0/blank` so the RT050TC14I-F19 display &
+  Goodix I2C touch controller (`/dev/input/event0`) stay responsive 24/7 while PWM
+  `/sys/class/backlight/backlight_lcd/brightness` (`0..15`) handles dimming and night blackout.
+- Reads actual sysfs brightness on every check so background `hardware.ini` writes to `0` are
+  corrected immediately.
 """
 from __future__ import annotations
 
@@ -33,6 +35,22 @@ PANEL_ID = os.environ.get("NSPANEL_ID", "living").strip() or "living"
 HUB_URL = os.environ.get("NSPANEL_HUB_URL", "http://192.168.1.50:8790").strip().rstrip("/")
 
 
+def _unblank_fb0() -> None:
+    try:
+        if os.path.exists(FB_BLANK_PATH):
+            with open(FB_BLANK_PATH, "w", encoding="utf-8") as fb:
+                fb.write("0\n")
+    except Exception:
+        pass
+
+
+def _read_sysfs_brightness() -> int:
+    try:
+        return int(open(BRI_PATH, "r", encoding="utf-8").read().strip())
+    except Exception:
+        return -1
+
+
 class BacklightManager:
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -43,7 +61,8 @@ class BacklightManager:
         self.alert_until = 0.0
         self.forced_sleep = False
         self.current_written = -1
-        self.apply_now()
+        _unblank_fb0()
+        self.apply_now(force=True)
 
     def _is_night_quiet(self) -> bool:
         lt = time.localtime()
@@ -63,14 +82,15 @@ class BacklightManager:
                 self.alert_until = max(self.alert_until, now + max(10.0, hold_s))
             if 5 <= level <= 15:
                 self.active_brightness = level
-        return self.apply_now()
+        _unblank_fb0()
+        return self.apply_now(force=True)
 
     def sleep_now(self) -> int:
         with self._lock:
             self.forced_sleep = True
             self.hold_until = 0.0
             self.alert_until = 0.0
-        return self.apply_now()
+        return self.apply_now(force=True)
 
     def set_active_level(self, level: int) -> int:
         lvl = max(1, min(15, int(level)))
@@ -78,9 +98,10 @@ class BacklightManager:
             self.active_brightness = lvl
             self.forced_sleep = False
             self.hold_until = max(self.hold_until, time.monotonic() + 60.0)
-        return self.apply_now()
+        _unblank_fb0()
+        return self.apply_now(force=True)
 
-    def apply_now(self) -> int:
+    def apply_now(self, force: bool = False) -> int:
         now = time.monotonic()
         with self._lock:
             if now < self.alert_until:
@@ -92,11 +113,9 @@ class BacklightManager:
             else:
                 target = self.idle_night_brightness if self._is_night_quiet() else self.idle_day_brightness
 
-            if target != self.current_written:
+            actual_hw = _read_sysfs_brightness()
+            if force or target != self.current_written or (actual_hw >= 0 and actual_hw != target):
                 try:
-                    if target > 0 and os.path.exists(FB_BLANK_PATH):
-                        with open(FB_BLANK_PATH, "w", encoding="utf-8") as fb:
-                            fb.write("0\n")
                     if os.path.exists(BL_POWER_PATH):
                         with open(BL_POWER_PATH, "w", encoding="utf-8") as pf:
                             pf.write("0\n")
@@ -109,6 +128,35 @@ class BacklightManager:
 
 
 BL = BacklightManager()
+
+
+def _kmsg_unblank_watcher() -> None:
+    """Intercept stock `hardware.ini` MIPI-DSI blanking (`mipi_dsi_disable`) via /dev/kmsg."""
+    while True:
+        fd = -1
+        try:
+            fd = os.open("/dev/kmsg", os.O_RDONLY | os.O_NONBLOCK)
+            os.lseek(fd, 0, os.SEEK_END)
+            while True:
+                r, _, _ = select.select([fd], [], [], 5.0)
+                if not r:
+                    continue
+                try:
+                    msg = os.read(fd, 8192).decode("utf-8", errors="ignore")
+                except OSError:
+                    continue
+                if "mipi_dsi_disable" in msg:
+                    time.sleep(0.05)
+                    _unblank_fb0()
+                    BL.apply_now(force=True)
+        except Exception:
+            time.sleep(2.0)
+        finally:
+            if fd >= 0:
+                try:
+                    os.close(fd)
+                except Exception:
+                    pass
 
 
 def _input_wake_watcher() -> None:
@@ -127,7 +175,7 @@ def _input_wake_watcher() -> None:
         try:
             last_wake = 0.0
             while True:
-                r, _, _ = select.select(fds, [], [], 2.0)
+                r, _, _ = select.select(fds, [], [], 1.5)
                 if r:
                     for fd in r:
                         try:
@@ -227,7 +275,7 @@ class Handler(BaseHTTPRequestHandler):
                     "panel": PANEL_ID,
                     "hub_url": HUB_URL,
                     "awake": BL.is_awake(),
-                    "brightness": BL.current_written,
+                    "brightness": _read_sysfs_brightness(),
                     "active_level": BL.active_brightness,
                 },
             )
@@ -278,6 +326,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
+    threading.Thread(target=_kmsg_unblank_watcher, name="Kmsg-Unblank", daemon=True).start()
     threading.Thread(target=_input_wake_watcher, name="Input-Wake", daemon=True).start()
     ThreadingHTTPServer(("127.0.0.1", 8765), Handler).serve_forever()
 
