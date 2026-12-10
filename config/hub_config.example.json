@@ -1,0 +1,171 @@
+{
+  "ha_url": "http://homeassistant.local:8123",
+  "poll_interval_s": 0.65,
+  "weather_entity": "weather.forecast_home",
+  "climate_entity": "climate.downstairs_thermostat",
+  "climate_min_temp": 64,
+  "climate_max_temp": 76,
+  "lock_entity": "lock.front_door_lock",
+  "door_contact_entity": "binary_sensor.front_door_contact",
+  "porch_boost_entities": [
+    "light.front_porch_lantern",
+    "light.entryway_ceiling"
+  ],
+  "cameras": {
+    "doorbell": {
+      "entity_id": "camera.front_doorbell_high",
+      "title": "Front Doorbell",
+      "max_w": 720,
+      "max_h": 965,
+      "crop": null,
+      "quality": 80,
+      "portrait_crop_fill": true
+    },
+    "driveway": {
+      "entity_id": "camera.driveway_high",
+      "title": "Driveway",
+      "max_w": 720,
+      "max_h": 540,
+      "crop": null,
+      "quality": 82,
+      "portrait_crop_fill": false
+    },
+    "porch": {
+      "entity_id": "camera.porch_wide",
+      "title": "Front Porch",
+      "max_w": 720,
+      "max_h": 540,
+      "crop": null,
+      "quality": 82,
+      "portrait_crop_fill": false
+    }
+  },
+  "motion_triggers": [
+    {
+      "entity_id": "event.front_doorbell_ring",
+      "type": "event",
+      "camera": "doorbell",
+      "label": "DOORBELL RINGING",
+      "urgent": true,
+      "hold_s": 38
+    },
+    {
+      "entity_id": "binary_sensor.front_doorbell_person",
+      "type": "binary",
+      "camera": "doorbell",
+      "label": "PERSON AT FRONT DOOR",
+      "urgent": false,
+      "hold_s": 28
+    },
+    {
+      "entity_id": "binary_sensor.front_doorbell_motion",
+      "type": "binary",
+      "camera": "doorbell",
+      "label": "FRONT DOOR MOTION",
+      "urgent": false,
+      "hold_s": 28
+    },
+    {
+      "entity_id": "binary_sensor.driveway_vehicle",
+      "type": "binary",
+      "camera": "driveway",
+      "label": "VEHICLE IN DRIVEWAY",
+      "urgent": false,
+      "hold_s": 28
+    },
+    {
+      "entity_id": "binary_sensor.driveway_motion",
+      "type": "binary",
+      "camera": "driveway",
+      "label": "DRIVEWAY MOTION",
+      "urgent": false,
+      "hold_s": 28
+    }
+  ],
+  "panels": {
+    "living": {
+      "badge": "LIVING ROOM",
+      "layout": "living",
+      "pir_motion_entity": "binary_sensor.living_room_panel_motion",
+      "auto_motion_popup": false,
+      "hero_left": {
+        "title": "TV Backlight",
+        "subtitle_off": "OFF · Bias Halo",
+        "entity_id": "light.tv_backlight",
+        "presets": [0, 25, 60, 85]
+      },
+      "hero_right": {
+        "title": "Ambient Stage",
+        "subtitle_off": "OFF · Art & Media",
+        "subtitle_on": "LIVE ON TV",
+        "entity_id": "light.ambient_stage",
+        "select_entity": "input_select.tv_cast_target",
+        "select_options": [
+          { "label": "Streaming Box", "option": "Streaming Box" },
+          { "label": "Smart TV", "option": "Smart TV" }
+        ]
+      },
+      "sliders": [
+        {
+          "id": "slider_left",
+          "title": "Living Room Lights",
+          "hint": "(Left Slider)",
+          "accent": "#F59E0B",
+          "entity_ids": ["light.living_room_ceiling"],
+          "virtual_slider_entity": "light.living_room_panel_left_virtual_light",
+          "kelvin_min": 2550,
+          "kelvin_max": 4000
+        },
+        {
+          "id": "slider_right",
+          "title": "Kitchen & Cabinets",
+          "hint": "(Right Slider)",
+          "accent": "#38BDF8",
+          "entity_ids": ["light.kitchen_main", "light.kitchen_cabinets"],
+          "virtual_slider_entity": "light.living_room_panel_right_virtual_light",
+          "kelvin_min": 2400,
+          "kelvin_max": 4200
+        }
+      ],
+      "tiles": [
+        { "title": "Sun Room", "entity_id": "light.sun_room", "accent": "#F59E0B", "icon": "bulb" },
+        { "title": "Dining Room", "entity_id": "light.dining_room", "accent": "#F59E0B", "icon": "bulb" },
+        { "title": "Kitchen Sink", "entity_id": "light.kitchen_sink", "accent": "#38BDF8", "icon": "bulb" },
+        { "title": "Breakfast Nook", "entity_id": "light.breakfast_nook", "accent": "#38BDF8", "icon": "bulb" },
+        { "title": "Exterior Lights", "entity_id": "light.exterior_eaves", "accent": "#10B981", "icon": "roof" },
+        { "title": "Office Lights", "entity_id": "light.office", "accent": "#38BDF8", "icon": "bulb" }
+      ],
+      "media_off_entities": [
+        "media_player.living_room_tv",
+        "light.tv_backlight",
+        "light.ambient_stage"
+      ]
+    },
+    "entry": {
+      "badge": "FRONT ENTRY",
+      "layout": "entry",
+      "pir_motion_entity": "binary_sensor.entryway_panel_motion",
+      "auto_motion_popup": true,
+      "default_camera": "doorbell",
+      "tiles": [
+        { "title": "Entryway Light", "entity_id": "light.entryway_ceiling", "accent": "#F59E0B", "icon": "bulb" },
+        { "title": "Chandelier", "entity_id": "light.foyer_chandelier", "accent": "#F59E0B", "icon": "bulb" },
+        { "title": "Porch Lantern", "entity_id": "light.front_porch_lantern", "accent": "#F59E0B", "icon": "bulb" },
+        { "title": "Garage Lights", "entity_id": "light.garage", "accent": "#38BDF8", "icon": "bulb" },
+        { "title": "Exterior Eaves", "entity_id": "light.exterior_eaves", "accent": "#10B981", "icon": "roof" },
+        { "title": "Holiday Scene", "entity_id": "switch.holiday_scene", "accent": "#F43F5E", "icon": "roof" }
+      ]
+    }
+  },
+  "house_tiles": [
+    { "title": "Office Lights", "entity_id": "light.office", "accent": "#38BDF8", "icon": "bulb" },
+    { "title": "Garage Lights", "entity_id": "light.garage", "accent": "#38BDF8", "icon": "bulb" }
+  ],
+  "all_off_entities": [
+    "light.living_room_ceiling",
+    "light.kitchen_main",
+    "light.kitchen_cabinets",
+    "light.dining_room",
+    "light.entryway_ceiling"
+  ]
+}

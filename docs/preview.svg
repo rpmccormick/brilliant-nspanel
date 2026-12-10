@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 760" width="920" height="760">
+  <rect width="920" height="760" fill="#04070D"/>
+  <!-- Left Panel: Living Room Dual-Slider Layout -->
+  <g transform="translate(35, 25)">
+    <rect width="405" height="710" rx="22" fill="#070B12" stroke="#1E293B" stroke-width="2"/>
+    <rect width="405" height="54" rx="22" fill="#0B111E"/>
+    <text x="18" y="34" fill="#F8FAFC" font-family="sans-serif" font-size="20" font-weight="bold">7:45 PM</text>
+    <text x="108" y="24" fill="#94A3B8" font-family="sans-serif" font-size="9" font-weight="bold">LIVING ROOM</text>
+    <text x="108" y="38" fill="#38BDF8" font-family="sans-serif" font-size="9" font-weight="bold">2-GANG DECK</text>
+    <rect x="285" y="13" width="104" height="28" rx="8" fill="#131C2E" stroke="#1E293B"/>
+    <text x="300" y="32" fill="#E2E8F0" font-family="sans-serif" font-size="12" font-weight="bold">48° · IN 70°</text>
+
+    <!-- Hero Cards -->
+    <rect x="14" y="66" width="184" height="126" rx="14" fill="#1E1235" stroke="#A855F7" stroke-width="2"/>
+    <text x="28" y="96" fill="#F8FAFC" font-family="sans-serif" font-size="15" font-weight="bold">TV Backlight</text>
+    <text x="28" y="116" fill="#D8B4FE" font-family="sans-serif" font-size="11" font-weight="bold">25% · Bias Halo</text>
+    <rect x="24" y="152" width="36" height="28" rx="7" fill="#1B2436"/><text x="32" y="170" fill="#CBD5E1" font-family="sans-serif" font-size="10" font-weight="bold">OFF</text>
+    <rect x="66" y="152" width="36" height="28" rx="7" fill="#A855F7"/><text x="74" y="170" fill="#FFFFFF" font-family="sans-serif" font-size="10" font-weight="bold">25%</text>
+    <rect x="108" y="152" width="36" height="28" rx="7" fill="#1B2436"/><text x="116" y="170" fill="#CBD5E1" font-family="sans-serif" font-size="10" font-weight="bold">60%</text>
+    <rect x="150" y="152" width="36" height="28" rx="7" fill="#1B2436"/><text x="158" y="170" fill="#CBD5E1" font-family="sans-serif" font-size="10" font-weight="bold">85%</text>
+
+    <rect x="207" y="66" width="184" height="126" rx="14" fill="#0C2938" stroke="#38BDF8" stroke-width="2"/>
+    <text x="221" y="96" fill="#F8FAFC" font-family="sans-serif" font-size="15" font-weight="bold">Ambient Stage</text>
+    <text x="221" y="116" fill="#7DD3FC" font-family="sans-serif" font-size="11" font-weight="bold">LIVE ON TV</text>
+    <rect x="217" y="152" width="78" height="28" rx="7" fill="#0284C7"/><text x="230" y="170" fill="#FFFFFF" font-family="sans-serif" font-size="10" font-weight="bold">Stream Box</text>
+    <rect x="302" y="152" width="78" height="28" rx="7" fill="#1B2436"/><text x="320" y="170" fill="#94A3B8" font-family="sans-serif" font-size="10" font-weight="bold">Smart TV</text>
+
+    <!-- Dual Sliders -->
+    <rect x="14" y="204" width="377" height="84" rx="14" fill="#111827" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="26" y="230" fill="#F8FAFC" font-family="sans-serif" font-size="14" font-weight="bold">Living Room Lights (Left Slider)</text>
+    <text x="342" y="230" fill="#FBBF24" font-family="sans-serif" font-size="15" font-weight="bold">75%</text>
+    <rect x="26" y="244" width="353" height="30" rx="9" fill="#1B2436"/>
+    <rect x="26" y="244" width="264" height="30" rx="9" fill="#F59E0B"/>
+
+    <rect x="14" y="298" width="377" height="84" rx="14" fill="#111827" stroke="#38BDF8" stroke-width="1.5"/>
+    <text x="26" y="324" fill="#F8FAFC" font-family="sans-serif" font-size="14" font-weight="bold">Kitchen &amp; Cabinets (Right Slider)</text>
+    <text x="342" y="324" fill="#38BDF8" font-family="sans-serif" font-size="15" font-weight="bold">50%</text>
+    <rect x="26" y="338" width="353" height="30" rx="9" fill="#1B2436"/>
+    <rect x="26" y="338" width="176" height="30" rx="9" fill="#38BDF8"/>
+
+    <!-- Scenes -->
+    <rect x="14" y="394" width="118" height="44" rx="11" fill="#14243A" stroke="#38BDF8"/><text x="30" y="421" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="bold">Reading 4000K</text>
+    <rect x="143" y="394" width="118" height="44" rx="11" fill="#241A10" stroke="#F59E0B"/><text x="166" y="421" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="bold">Warm Relax</text>
+    <rect x="273" y="394" width="118" height="44" rx="11" fill="#2C1218" stroke="#F43F5E"/><text x="303" y="421" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="bold">Media Off</text>
+
+    <!-- Room Tiles -->
+    <rect x="14" y="450" width="184" height="60" rx="12" fill="#271F10" stroke="#F59E0B"/><text x="28" y="476" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="bold">Sun Room</text><text x="28" y="495" fill="#F59E0B" font-family="sans-serif" font-size="11" font-weight="bold">ON</text>
+    <rect x="207" y="450" width="184" height="60" rx="12" fill="#111827" stroke="#1E293B"/><text x="221" y="476" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="bold">Dining Room</text><text x="221" y="495" fill="#64748B" font-family="sans-serif" font-size="11" font-weight="bold">OFF</text>
+    <rect x="14" y="520" width="184" height="60" rx="12" fill="#111827" stroke="#1E293B"/><text x="28" y="546" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="bold">Kitchen Sink</text><text x="28" y="565" fill="#64748B" font-family="sans-serif" font-size="11" font-weight="bold">OFF</text>
+    <rect x="207" y="520" width="184" height="60" rx="12" fill="#0E261E" stroke="#10B981"/><text x="221" y="546" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="bold">Exterior Eaves</text><text x="221" y="565" fill="#10B981" font-family="sans-serif" font-size="11" font-weight="bold">ON</text>
+    <rect x="14" y="590" width="184" height="60" rx="12" fill="#111827" stroke="#1E293B"/><text x="28" y="616" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="bold">Breakfast Nook</text><text x="28" y="635" fill="#64748B" font-family="sans-serif" font-size="11" font-weight="bold">OFF</text>
+    <rect x="207" y="590" width="184" height="60" rx="12" fill="#111827" stroke="#1E293B"/><text x="221" y="616" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="bold">Office Lights</text><text x="221" y="635" fill="#64748B" font-family="sans-serif" font-size="11" font-weight="bold">OFF</text>
+
+    <!-- Nav Dock -->
+    <rect y="660" width="405" height="50" rx="16" fill="#0B111E"/>
+    <rect x="18" y="669" width="114" height="32" rx="9" fill="#172554" stroke="#38BDF8"/><text x="52" y="690" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="bold">HOME</text>
+    <text x="172" y="690" fill="#94A3B8" font-family="sans-serif" font-size="12" font-weight="bold">CAMERAS</text>
+    <text x="292" y="690" fill="#94A3B8" font-family="sans-serif" font-size="12" font-weight="bold">HOUSE &amp; SYS</text>
+  </g>
+
+  <!-- Right Panel: Entryway Auto-Motion Camera Pop-Up -->
+  <g transform="translate(480, 25)">
+    <rect width="405" height="710" rx="22" fill="#05080F" stroke="#F59E0B" stroke-width="2"/>
+    <rect width="405" height="58" rx="18" fill="#78350F"/>
+    <circle cx="22" cy="29" r="6" fill="#FCA5A5"/>
+    <text x="38" y="26" fill="#FFFFFF" font-family="sans-serif" font-size="15" font-weight="bold">PERSON AT FRONT DOOR</text>
+    <text x="38" y="44" fill="#FDE68A" font-family="sans-serif" font-size="10" font-weight="bold">LIVE 3.5 FPS MOTION FEED · Auto-close in 24s</text>
+    <rect x="322" y="14" width="68" height="30" rx="8" fill="#1E293B" stroke="#94A3B8"/>
+    <text x="337" y="34" fill="#FFFFFF" font-family="sans-serif" font-size="11" font-weight="bold">CLOSE</text>
+
+    <!-- Cam Switcher -->
+    <rect x="14" y="68" width="120" height="32" rx="9" fill="#0284C7" stroke="#7DD3FC"/><text x="30" y="88" fill="#FFFFFF" font-family="sans-serif" font-size="11" font-weight="bold">DOORBELL</text>
+    <rect x="142" y="68" width="120" height="32" rx="9" fill="#151F32" stroke="#28354D"/><text x="170" y="88" fill="#FFFFFF" font-family="sans-serif" font-size="11" font-weight="bold">DRIVEWAY</text>
+    <rect x="270" y="68" width="120" height="32" rx="9" fill="#151F32" stroke="#28354D"/><text x="292" y="88" fill="#FFFFFF" font-family="sans-serif" font-size="11" font-weight="bold">FRONT PORCH</text>
+
+    <!-- Synthetic Architectural Camera View -->
+    <rect x="14" y="110" width="377" height="502" rx="14" fill="#0D1726" stroke="#1E293B"/>
+    <rect x="14" y="110" width="377" height="230" rx="14" fill="#13233A"/>
+    <polygon points="14,340 391,340 391,612 14,612" fill="#0F1D2C"/>
+    <polygon points="145,612 185,360 235,360 275,612" fill="#1E293B"/>
+    <rect x="28" y="126" width="150" height="22" rx="6" fill="#B3070B12"/>
+    <text x="38" y="141" fill="#7DD3FC" font-family="monospace" font-size="10" font-weight="bold">LIVE · 720p LAN PROXY</text>
+
+    <!-- Footer Action Controls -->
+    <rect x="14" y="624" width="184" height="72" rx="14" fill="#3B270C" stroke="#F59E0B" stroke-width="1.5"/>
+    <text x="34" y="654" fill="#FDE68A" font-family="sans-serif" font-size="13" font-weight="bold">PORCH LIGHTS 100%</text>
+    <text x="48" y="674" fill="#CBD5E1" font-family="sans-serif" font-size="10">Front &amp; Entry ON</text>
+
+    <rect x="207" y="624" width="184" height="72" rx="14" fill="#0B261E" stroke="#10B981" stroke-width="1.5"/>
+    <text x="242" y="654" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="bold">DOOR: LOCKED</text>
+    <text x="246" y="674" fill="#6EE7B7" font-family="sans-serif" font-size="10">Tap 2x to Toggle</text>
+  </g>
+</svg>
