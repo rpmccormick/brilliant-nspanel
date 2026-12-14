@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.env
+config/hub_config.json
+config/panel.env
+nspro/apk/build/
+*.jks
+*.keystore
+*.apk

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Unified Wall OS · V2</title>
+<style>
+  :root {
+    --bg: #070B12;
+    --hdr: #090E18;
+    --card: #0F1726;
+    --card2: #111A2B;
+    --line: #1E293B;
+    --txt: #F8FAFC;
+    --muted: #94A3B8;
+    --cyan: #38BDF8;
+    --amber: #F59E0B;
+    --green: #10B981;
+    --purple: #A855F7;
+    --rose: #F43F5E;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--txt);
+    font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+  #app {
+    display: flex; flex-direction: column; width: 100vw; height: 100vh; max-width: 560px; margin: 0 auto;
+    background: var(--bg);
+  }
+  .hdr {
+    height: 58px; min-height: 58px; background: var(--hdr);
+    border-bottom: 1px solid #1B263B;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 10px; position: relative; z-index: 20;
+  }
+  .wx { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 18px; min-width: 72px; }
+  .clk { text-align: right; min-width: 72px; line-height: 1.06; }
+  .clk-t { font-size: 18px; font-weight: 800; }
+  .clk-d { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+  .crown-wrap { position: relative; width: 214px; height: 48px; display: flex; align-items: center; justify-content: center; }
+  .crown-wing-bar {
+    position: absolute; width: 210px; height: 36px; border-radius: 18px;
+    background: #232834; border: 2px solid #69778C;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
+  }
+  .crown-wing-bar.alert { border-color: var(--amber); }
+  .crown-wing-bar.urgent { border-color: #EF4444; }
+  .crown-wing { width: 68px; text-align: center; font-weight: 800; font-size: 13px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crown-medallion {
+    position: relative; z-index: 3; width: 48px; height: 48px; border-radius: 50%;
+    background: #232834; border: 2px solid #69778C;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .crown-orb {
+    width: 38px; height: 38px; border-radius: 50%; background: #000;
+    border: 2px solid #475569; display: flex; align-items: center; justify-content: center;
+  }
+  .crown-orb.home-active { border-color: var(--cyan); box-shadow: 0 0 10px rgba(56,189,248,0.45); }
+
+  .main { flex: 1; overflow-y: auto; padding: 8px 9px 10px; display: flex; flex-direction: column; gap: 7px; }
+  .main::-webkit-scrollbar { width: 3px; }
+  .main::-webkit-scrollbar-thumb { background: #26354D; border-radius: 3px; }
+
+  .slider-deck {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+    height: 108px; min-height: 108px; display: grid;
+    grid-template-columns: 28px 1fr 88px 1fr 28px; align-items: center; padding: 4px 3px; gap: 4px;
+  }
+  .pair-arr { height: 92px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 28px; font-weight: 800; cursor: pointer; }
+  .pair-arr:active { background: #1E293B; color: #FFF; }
+  .side-box {
+    height: 92px; border-radius: 12px; background: #141E30; border: 1px solid #1E293B;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4px; text-align: center; cursor: pointer;
+  }
+  .side-name { font-size: 12px; font-weight: 800; line-height: 1.08; white-space: pre-line; }
+  .side-val { font-size: 13px; font-weight: 800; margin-top: 4px; color: #64748B; }
+  .pills-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; height: 96px; }
+  .pills-row { display: flex; gap: 10px; align-items: center; justify-content: center; }
+  .vpill {
+    width: 31px; height: 76px; border-radius: 16px; background: #1A2438;
+    border: 2px solid #334155; position: relative; overflow: hidden; touch-action: none; cursor: pointer;
+  }
+  .vpill-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; transition: height 0.06s linear; pointer-events: none; }
+  .pair-dots { display: flex; gap: 4px; align-items: center; }
+  .pdot { width: 5px; height: 5px; border-radius: 3px; background: #334155; }
+  .pdot.on { width: 11px; background: var(--cyan); }
+
+  .scene-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; min-height: 40px; }
+  .btn {
+    background: #141F34; border: 1.5px solid #26354D; border-radius: 12px; color: var(--txt);
+    font-weight: 800; font-size: 13px; padding: 9px 6px; text-align: center; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn:active { opacity: 0.82; }
+
+  .speak-card {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(30, 41, 59, 0.65));
+    border: 1.5px solid rgba(56, 189, 248, 0.55); border-radius: 15px; padding: 9px 11px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .speak-btn {
+    background: #0284C7; border: 1.5px solid #7DD3FC; border-radius: 12px; padding: 10px 15px;
+    font-weight: 900; font-size: 13px; color: #FFF; cursor: pointer; white-space: nowrap;
+  }
+  .speak-btn.rec { background: #DC2626; border-color: #FCA5A5; }
+
+  .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 15px; padding: 10px 11px; }
+  .card-title { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 7px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .tile {
+    background: var(--card2); border: 1.5px solid var(--line); border-radius: 13px;
+    padding: 9px 10px; display: flex; flex-direction: column; gap: 2px; cursor: pointer;
+  }
+  .tile.on { background: rgba(245, 158, 11, 0.16); border-color: var(--amber); }
+  .tile-t { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile-s { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .tile.on .tile-s { color: #FCD34D; }
+
+  .t-row { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 4px 0 8px; }
+  .t-step {
+    width: 56px; height: 56px; border-radius: 15px; background: #1A253A; border: 1.5px solid #334155;
+    display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; cursor: pointer;
+  }
+  .t-dial {
+    width: 106px; height: 106px; border-radius: 50%; background: #0E1626; border: 3.5px solid #334155;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .t-dial.heating { background: #2A120A; border-color: #F97316; }
+  .t-dial.cooling { background: #0A2036; border-color: #38BDF8; }
+
+  .dock {
+    height: 68px; min-height: 68px; background: var(--hdr); border-top: 1.5px solid #1E293B;
+    display: grid; grid-template-columns: 1fr 1fr 74px 1fr 1fr; align-items: center; padding: 0 6px; gap: 4px;
+  }
+  .dock-btn {
+    height: 54px; border-radius: 13px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 800;
+    color: var(--muted); cursor: pointer; border: 1.5px solid transparent;
+  }
+  .dock-btn.sel { background: #172554; color: var(--txt); border-color: var(--cyan); }
+  .thermo-dial {
+    width: 64px; height: 64px; border-radius: 50%; margin: -10px auto 0;
+    background: #0F1726; border: 3px solid #475569;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .thermo-dial.heating { background: #2A120A; border-color: #F97316; }
+  .thermo-dial.cooling { background: #0A2036; border-color: #38BDF8; }
+  .thermo-dial.sel { border-color: var(--cyan); }
+  .td-set { font-size: 10px; font-weight: 800; color: #FDBA74; line-height: 1; }
+  .td-main { font-size: 20px; font-weight: 900; line-height: 1.05; }
+
+  #screensaver, #camModal {
+    position: fixed; inset: 0; background: #000; z-index: 90; display: none;
+  }
+  #screensaver img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transition: opacity 1.1s ease;
+  }
+  .ss-hud {
+    position: absolute; left: 12px; right: 12px; padding: 10px 14px; border-radius: 16px;
+    background: rgba(5, 8, 15, 0.62); border: 1px solid rgba(148, 163, 184, 0.28);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  #camModal { z-index: 100; flex-direction: column; background: #05080F; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="wx"><span id="wxIcon">☀️</span><span id="wxTemp">--°</span></div>
+    <div class="crown-wrap">
+      <div class="crown-wing-bar" id="crownBar">
+        <div class="crown-wing" id="crownLeft" onclick="onCrownLeft()">✓</div>
+        <div class="crown-wing" id="crownRight" onclick="onCrownRight()">LOCKED</div>
+      </div>
+      <div class="crown-medallion" onclick="goHomeReset()">
+        <div class="crown-orb home-active" id="crownOrb">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F8FAFC" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="clk">
+      <div class="clk-t" id="clkTime">--:--</div>
+      <div class="clk-d" id="clkDate">---</div>
+    </div>
+  </div>
+
+  <div class="main" id="mainView"></div>
+
+  <div class="dock">
+    <div class="dock-btn" id="dock1" onclick="setPage(1)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      <span>MEDIA</span>
+    </div>
+    <div class="dock-btn" id="dock2" onclick="setPage(2)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+      <span>LIGHTS</span>
+    </div>
+    <div onclick="setPage(3)">
+      <div class="thermo-dial" id="dockThermo">
+        <div class="td-set" id="dockSet" style="display:none">70°</div>
+        <div class="td-main" id="dockCur">70°</div>
+      </div>
+    </div>
+    <div class="dock-btn" id="dock4" onclick="setPage(4)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>
+      <span>SYSTEM</span>
+    </div>
+    <div class="dock-btn" id="dock5" onclick="setPage(5)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="14" rx="2"/><circle cx="12" cy="13" r="4"/></svg>
+      <span>CAMS</span>
+    </div>
+  </div>
+</div>
+
+<!-- Optional Dimmed (~20%) Ambient Photo Slideshow (Touch-Only Exit) -->
+<div id="screensaver" onpointerdown="exitScreensaver(event)">
+  <img id="ssImgA" style="opacity:1" alt="" />
+  <img id="ssImgB" style="opacity:0" alt="" />
+  <div class="ss-hud" id="ssHud" style="top:14px">
+    <div>
+      <div style="font-size:20px;font-weight:900" id="ssWx">--°</div>
+      <div style="font-size:12px;font-weight:700;color:#CBD5E1" id="ssIn">Inside 70°</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:26px;font-weight:900;line-height:1" id="ssTime">--:--</div>
+      <div style="font-size:11px;font-weight:700;color:#CBD5E1" id="ssDate">---</div>
+    </div>
+  </div>
+</div>
+
+<!-- Fullscreen 3.5 FPS Auto-Motion / Camera Overlay -->
+<div id="camModal">
+  <div id="camModalHdr" style="height:54px;padding:0 12px;background:#78350F;display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <div id="camModalTitle" style="font-size:16px;font-weight:900">CAMERA LIVE</div>
+      <div id="camModalSub" style="font-size:11px;color:#E2E8F0">3.5 FPS Feed</div>
+    </div>
+    <div class="btn" style="padding:7px 14px;background:#1E293B" onclick="closeCamModal()">CLOSE</div>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden">
+    <img id="camModalImg" style="max-width:100%;max-height:100%;border-radius:12px;object-fit:contain" alt="" />
+  </div>
+  <div style="padding:8px 10px 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div class="btn" style="border-color:var(--amber);color:#FDE68A;padding:12px" onclick="sendAction({action:'porch_boost'})">PORCH LIGHTS 100%</div>
+    <div class="btn" style="border-color:var(--green);padding:12px" onclick="confirmAndToggleLock('front')">TOGGLE FRONT LOCK</div>
+  </div>
+</div>
+
+<script>
+const qs = new URLSearchParams(window.location.search);
+const PANEL_ID = qs.get("panel") || (window.UnifiedPanelBridge ? window.UnifiedPanelBridge.getPanelId() : "nspro");
+const HUB_URL = (qs.get("hub") || window.location.origin).replace(/\/$/, "");
+
+let state = null;
+let subPage = 0;
+let localPair = 0;
+let lastTouchMs = Date.now();
+let inScreensaver = false;
+let ssShowB = false;
+let ssSlot = -1;
+let modalOpen = false;
+let modalIsAlert = false;
+let modalCamSlug = "";
+let lastAlertSeq = 0;
+let dismissedAlertSeq = 0;
+let lockConfirm = {};
+let optDrag = { left: null, right: null, until: 0 };
+let micActive = false;
+
+function noteTouch() {
+  lastTouchMs = Date.now();
+  if (window.UnifiedPanelBridge && window.UnifiedPanelBridge.setAmbientScreenState) {
+    window.UnifiedPanelBridge.setAmbientScreenState(false, -1.0);
+  }
+}
+document.addEventListener("pointerdown", () => { if (!inScreensaver) noteTouch(); }, { passive: true });
+
+async function sendAction(payload) {
+  noteTouch();
+  payload.panel = PANEL_ID;
+  try {
+    const r = await fetch(HUB_URL + "/v1/panel/action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (d && d.reply && state && state.voice) {
+      state.voice.reply = d.reply;
+    }
+    setTimeout(pollState, 120);
+    return d;
+  } catch (_e) { return null; }
+}
+
+function goHomeReset() {
+  noteTouch();
+  subPage = 0;
+  localPair = 0;
+  sendAction({ action: "set_slider_pair", pair: 0 });
+  render();
+}
+
+function setPage(p) {
+  noteTouch();
+  subPage = p;
+  render();
+}
+
+function onCrownLeft() {
+  noteTouch();
+  const txt = (state && state.crown && state.crown.left_text) || "";
+  subPage = (txt === "WATER") ? 3 : 2;
+  render();
+}
+
+function onCrownRight() {
+  noteTouch();
+  subPage = 2;
+  render();
+}
+
+function confirmAndToggleLock(which) {
+  const now = Date.now();
+  if (!lockConfirm[which] || now > lockConfirm[which]) {
+    lockConfirm[which] = now + 4000;
+    render();
+    return;
+  }
+  lockConfirm[which] = 0;
+  sendAction({ action: "toggle_lock", which });
+}
+
+function cyclePair(delta) {
+  noteTouch();
+  const pairs = (state && state.slider_pairs) || [];
+  if (pairs.length <= 1) return;
+  localPair = (localPair + delta + pairs.length) % pairs.length;
+  sendAction({ action: "set_slider_pair", pair: localPair });
+  render();
+}
+
+function bindPillDrag(el, side) {
+  if (!el) return;
+  let dragging = false;
+  let lastSend = 0;
+  const calcPct = (ev) => {
+    const rect = el.getBoundingClientRect();
+    const rel = 1.0 - ((ev.clientY - rect.top) / Math.max(1, rect.height));
+    return Math.max(0, Math.min(100, Math.round(rel * 100)));
+  };
+  el.onpointerdown = (ev) => {
+    noteTouch();
+    dragging = true;
+    el.setPointerCapture(ev.pointerId);
+    const p = calcPct(ev);
+    optDrag[side] = p; optDrag.until = Date.now() + 1400;
+    el.querySelector(".vpill-fill").style.height = p + "%";
+  };
+  el.onpointermove = (ev) => {
+    if (!dragging) return;
+    const p = calcPct(ev);
+    optDrag[side] = p; optDrag.until = Date.now() + 1400;
+    el.querySelector(".vpill-fill").style.height = p + "%";
+    const now = Date.now();
+    if (now - lastSend > 120) {
+      lastSend = now;
+      sendAction({ action: "set_pair_side", pair: localPair, side, pct: p, final: false });
+    }
+  };
+  el.onpointerup = (ev) => {
+    if (!dragging) return;
+    dragging = false;
+    const p = calcPct(ev);
+    optDrag[side] = p; optDrag.until = Date.now() + 1400;
+    sendAction({ action: "set_pair_side", pair: localPair, side, pct: p, final: true });
+  };
+}
+
+function triggerSpeak() {
+  noteTouch();
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    const rec = new SR();
+    rec.lang = "en-US";
+    micActive = true; render();
+    rec.onresult = (e) => {
+      micActive = false;
+      const txt = e.results[0][0].transcript;
+      sendAction({ action: "voice_text", text: txt });
+    };
+    rec.onerror = () => { micActive = false; render(); };
+    rec.onend = () => { micActive = false; render(); };
+    rec.start();
+    return;
+  }
+  if (window.UnifiedPanelBridge && window.UnifiedPanelBridge.startMicStream) {
+    if (!micActive) {
+      micActive = true;
+      window.UnifiedPanelBridge.startMicStream();
+      setTimeout(() => { if (micActive) { micActive = false; window.UnifiedPanelBridge.stopMicStream(); render(); } }, 6000);
+    } else {
+      micActive = false;
+      window.UnifiedPanelBridge.stopMicStream();
+    }
+    render();
+    return;
+  }
+  const cmd = window.prompt("Send command to Home Assistant Assist:");
+  if (cmd) sendAction({ action: "voice_text", text: cmd });
+}
+
+function openCamModal(slug, isAlert) {
+  modalCamSlug = slug;
+  modalIsAlert = !!isAlert;
+  modalOpen = true;
+  document.getElementById("camModal").style.display = "flex";
+  refreshModalCam();
+}
+
+function closeCamModal() {
+  if (modalIsAlert) {
+    dismissedAlertSeq = lastAlertSeq;
+    sendAction({ action: "dismiss_motion" });
+  }
+  modalOpen = false;
+  modalIsAlert = false;
+  document.getElementById("camModal").style.display = "none";
+}
+
+function refreshModalCam() {
+  if (!modalOpen || !modalCamSlug) return;
+  document.getElementById("camModalHdr").style.background = modalIsAlert ? "#7F1D1D" : "#0F172A";
+  document.getElementById("camModalTitle").textContent = modalIsAlert ? ((state && state.motion_alert && state.motion_alert.label) || "MOTION ALERT") : (modalCamSlug.toUpperCase() + " · LIVE");
+  document.getElementById("camModalImg").src = `${HUB_URL}/v1/panel/cam/${encodeURIComponent(modalCamSlug)}.jpg?fast=1&t=${Date.now()}`;
+}
+
+function advanceScreensaver() {
+  if (!state || !state.ambient || !state.ambient.photos_enabled) return;
+  const nextSlot = Math.floor(Date.now() / 28000);
+  if (nextSlot === ssSlot) return;
+  ssSlot = nextSlot;
+  const url = `${HUB_URL}/v1/panel/photo.jpg?panel=${encodeURIComponent(PANEL_ID)}&slot=${nextSlot}&w=540&h=540`;
+  const hud = document.getElementById("ssHud");
+  const atBottom = (Math.floor(nextSlot / 2) % 2) === 1;
+  hud.style.top = atBottom ? "auto" : "14px";
+  hud.style.bottom = atBottom ? "14px" : "auto";
+  if (!ssShowB) {
+    document.getElementById("ssImgB").src = url;
+    document.getElementById("ssImgB").style.opacity = "1";
+    document.getElementById("ssImgA").style.opacity = "0";
+    ssShowB = true;
+  } else {
+    document.getElementById("ssImgA").src = url;
+    document.getElementById("ssImgA").style.opacity = "1";
+    document.getElementById("ssImgB").style.opacity = "0";
+    ssShowB = false;
+  }
+}
+
+function exitScreensaver(ev) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  inScreensaver = false;
+  document.getElementById("screensaver").style.display = "none";
+  goHomeReset();
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+
+function render() {
+  if (!state) return;
+  document.getElementById("wxIcon").textContent = (state.weather && state.weather.is_night) ? "🌙" : "☀️";
+  document.getElementById("wxTemp").textContent = ((state.weather && state.weather.temp) ?? "--") + "°";
+  document.getElementById("clkTime").textContent = state.clock_short || state.clock_time || "--:--";
+  document.getElementById("clkDate").textContent = state.clock_date || "---";
+
+  const cr = state.crown || {};
+  const bar = document.getElementById("crownBar");
+  bar.className = "crown-wing-bar" + (cr.urgent ? " urgent" : ((cr.left_alert || cr.right_alert) ? " alert" : ""));
+  const lEl = document.getElementById("crownLeft");
+  lEl.textContent = cr.left_text || "✓";
+  lEl.style.color = cr.left_alert ? "#FBBF24" : "#4ADE80";
+  const rEl = document.getElementById("crownRight");
+  rEl.textContent = cr.right_text || "LOCKED";
+  rEl.style.color = cr.right_alert ? "#FB7185" : "#38BDF8";
+  document.getElementById("crownOrb").className = "crown-orb" + (subPage === 0 ? " home-active" : "");
+
+  for (const idx of [1, 2, 4, 5]) {
+    document.getElementById("dock" + idx).className = "dock-btn" + (subPage === idx ? " sel" : "");
+  }
+  const t0 = (state.thermostats && state.thermostats[0]) || state.climate || { current: 70, target: 70, action: "idle" };
+  const dt = document.getElementById("dockThermo");
+  dt.className = "thermo-dial" + (t0.action === "heating" ? " heating" : (t0.action === "cooling" ? " cooling" : "")) + (subPage === 3 ? " sel" : "");
+  document.getElementById("dockCur").textContent = (t0.current || 70) + "°";
+  const dSet = document.getElementById("dockSet");
+  if (t0.action === "heating" || t0.action === "cooling") {
+    dSet.style.display = "block";
+    dSet.textContent = (t0.target || 70) + "°";
+  } else {
+    dSet.style.display = "none";
+  }
+
+  document.getElementById("ssWx").textContent = `${(state.weather && state.weather.temp) ?? "--"}° · ${(state.weather && state.weather.condition) || ""}`;
+  document.getElementById("ssIn").textContent = `Inside ${t0.current || 70}°`;
+  document.getElementById("ssTime").textContent = state.clock_short || "--:--";
+  document.getElementById("ssDate").textContent = state.clock_date || "---";
+
+  const mv = document.getElementById("mainView");
+  if (subPage === 0) {
+    const pairs = state.slider_pairs || [];
+    const pr = pairs[Math.min(localPair, Math.max(0, pairs.length - 1))] || { left: { name: "LEFT", pct: 0, color: "#F59E0B" }, right: { name: "RIGHT", pct: 0, color: "#38BDF8" } };
+    const useOpt = Date.now() < optDrag.until;
+    const lp = (useOpt && optDrag.left != null) ? optDrag.left : (pr.left.pct || 0);
+    const rp = (useOpt && optDrag.right != null) ? optDrag.right : (pr.right.pct || 0);
+    const scenes = (state.scenes && state.scenes.length) ? state.scenes : [
+      { id: "reading_bright", label: "Bright", accent: "#38BDF8" },
+      { id: "warm_relax", label: "Warm", accent: "#F59E0B" },
+      { id: "room_off", label: "Room Off", accent: "#F43F5E" }
+    ];
+    const dotsHtml = pairs.map((_, i) => `<div class="pdot${i === localPair ? " on" : ""}"></div>`).join("");
+    const tilesHtml = (state.tiles || []).map(t => `
+      <div class="tile${t.on ? " on" : ""}" onclick="sendAction({action:'toggle_entity',entity_id:'${esc(t.entity_id)}'})">
+        <div class="tile-t">${esc(t.title)}</div>
+        <div class="tile-s">${t.on ? (t.pct + "% · ON") : "OFF"}</div>
+      </div>`).join("");
+
+    mv.innerHTML = `
+      <div class="slider-deck">
+        <div class="pair-arr" onclick="cyclePair(-1)">‹</div>
+        <div class="side-box" style="${lp > 0 ? `border-color:${esc(pr.left.color)};background:rgba(245,158,11,0.12)` : ""}" onclick="sendAction({action:'toggle_pair_side',pair:${localPair},side:'left'})">
+          <div class="side-name">${esc(pr.left.name)}</div>
+          <div class="side-val" style="${lp > 0 ? `color:${esc(pr.left.color)}` : ""}">${lp > 0 ? lp + "%" : "OFF"}</div>
+        </div>
+        <div class="pills-col">
+          <div class="pills-row">
+            <div class="vpill" id="pillLeft"><div class="vpill-fill" style="height:${lp}%;background:${esc(pr.left.color)}"></div></div>
+            <div class="vpill" id="pillRight"><div class="vpill-fill" style="height:${rp}%;background:${esc(pr.right.color)}"></div></div>
+          </div>
+          <div class="pair-dots">${dotsHtml}</div>
+        </div>
+        <div class="side-box" style="${rp > 0 ? `border-color:${esc(pr.right.color)};background:rgba(56,189,248,0.12)` : ""}" onclick="sendAction({action:'toggle_pair_side',pair:${localPair},side:'right'})">
+          <div class="side-name">${esc(pr.right.name)}</div>
+          <div class="side-val" style="${rp > 0 ? `color:${esc(pr.right.color)}` : ""}">${rp > 0 ? rp + "%" : "OFF"}</div>
+        </div>
+        <div class="pair-arr" onclick="cyclePair(1)">›</div>
+      </div>
+      <div class="scene-row">
+        ${scenes.map(s => `<div class="btn" style="border-color:${esc(s.accent)}" onclick="sendAction({action:'run_scene',scene_id:'${esc(s.id)}'})">${esc(s.label)}</div>`).join("")}
+      </div>
+      <div class="speak-card">
+        <div style="min-width:0">
+          <div style="font-size:12.5px;font-weight:900;color:#7DD3FC">HOME ASSISTANT ASSIST</div>
+          <div style="font-size:11.5px;color:#CBD5E1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((state.voice && state.voice.reply) || "Tap SPEAK for voice command")}</div>
+        </div>
+        <div class="speak-btn${micActive ? " rec" : ""}" onclick="triggerSpeak()">${micActive ? "● LISTENING" : "🎙️ SPEAK"}</div>
+      </div>
+      <div class="grid2">${tilesHtml}</div>
+    `;
+    bindPillDrag(document.getElementById("pillLeft"), "left");
+    bindPillDrag(document.getElementById("pillRight"), "right");
+  } else if (subPage === 1) {
+    const hl = state.hero_left || {};
+    const mp = state.media || {};
+    mv.innerHTML = `
+      <div class="card">
+        <div class="card-title">Media Player</div>
+        <div style="font-size:15px;font-weight:800;margin-bottom:9px">${mp.on ? ("Playing · " + esc(mp.app || mp.state)) : "Standby / Off"}</div>
+        <div class="grid2">
+          <div class="btn" style="border-color:var(--cyan)" onclick="sendAction({action:'toggle_media'})">${mp.on ? "PLAY / PAUSE" : "POWER ON"}</div>
+          <div class="btn" style="border-color:var(--rose)" onclick="sendAction({action:'media_off'})">MEDIA OFF</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">${esc(hl.title || "TV Backlight")}</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          ${(hl.presets || [0,25,60,85]).map(p => `<div class="btn" style="${(p===0&&!hl.on)||(hl.on&&Math.abs((hl.pct||0)-p)<=10&&p>0) ? "background:#581C87;border-color:#C084FC" : ""}" onclick="sendAction({action:'set_hero_left',pct:${p}})">${p===0?"OFF":p+"%"}</div>`).join("")}
+        </div>
+      </div>
+    `;
+  } else if (subPage === 2) {
+    const sh = state.shades || {};
+    const allTiles = (state.tiles || []).concat(state.house_tiles || []);
+    const flWait = lockConfirm.front && Date.now() < lockConfirm.front;
+    const blWait = lockConfirm.back && Date.now() < lockConfirm.back;
+    mv.innerHTML = `
+      <div class="card">
+        <div class="card-title">Doors &amp; Security</div>
+        <div class="grid3">
+          <div class="btn" style="border-color:${cr.front_locked ? "var(--green)" : "var(--rose)"}" onclick="confirmAndToggleLock('front')">${flWait ? "CONFIRM?" : (cr.front_locked ? "🔒 FRONT" : "🔓 FRONT")}</div>
+          <div class="btn" style="border-color:${cr.back_locked ? "var(--green)" : "var(--rose)"}" onclick="${cr.has_back_lock ? "confirmAndToggleLock('back')" : "sendAction({action:'lock_all_doors'})"}">${blWait ? "CONFIRM?" : (cr.back_locked ? "🔒 BACK" : "🔓 BACK")}</div>
+          <div class="btn" style="border-color:var(--cyan)" onclick="sendAction({action:'${cr.has_ev ? "lock_ev" : "lock_all_doors"}'})">${cr.has_ev ? `🚗 ${cr.ev_pct}%` : "LOCK ALL"}</div>
+        </div>
+      </div>
+      ${sh.enabled ? `
+      <div class="card">
+        <div class="card-title">${esc(sh.title)} · ${sh.pos}%</div>
+        <div class="grid3">
+          <div class="btn" onclick="sendAction({action:'set_shade_position',position:${sh.closed_pos||0}})">CLOSE</div>
+          <div class="btn" style="border-color:var(--purple)" onclick="sendAction({action:'set_shade_position',position:${sh.half_pos||55}})">HALF</div>
+          <div class="btn" style="border-color:var(--cyan)" onclick="sendAction({action:'set_shade_position',position:${sh.open_pos||100}})">OPEN</div>
+        </div>
+      </div>` : ""}
+      <div class="grid2">
+        ${allTiles.map(t => `<div class="tile${t.on ? " on" : ""}" onclick="sendAction({action:'toggle_entity',entity_id:'${esc(t.entity_id)}'})"><div class="tile-t">${esc(t.title)}</div><div class="tile-s">${t.on ? "ON" : "OFF"}</div></div>`).join("")}
+        <div class="tile" style="border-color:var(--rose)" onclick="sendAction({action:'all_off'})"><div class="tile-t">All Lights Off</div><div class="tile-s">1-Tap Off</div></div>
+      </div>
+    `;
+  } else if (subPage === 3) {
+    const ut = state.utilities || {};
+    mv.innerHTML = (state.thermostats || []).map(t => `
+      <div class="card">
+        <div class="card-title">${esc(t.title)} ${t.humidity ? `· ${t.humidity}% RH` : ""} (Floor &ge; ${t.min_temp}°)</div>
+        <div class="t-row">
+          <div class="t-step" onclick="sendAction({action:'set_climate_temp',thermostat_id:'${esc(t.id)}',temperature:${Math.max(t.min_temp, t.target - 1)}})">−</div>
+          <div class="t-dial ${t.action === "heating" ? "heating" : (t.action === "cooling" ? "cooling" : "")}">
+            <div style="font-size:11px;font-weight:800;color:#94A3B8">SET ${t.target}°</div>
+            <div style="font-size:32px;font-weight:900">${t.current}°</div>
+            <div style="font-size:10px;font-weight:800;color:#94A3B8">${esc(String(t.action||"idle").toUpperCase())}</div>
+          </div>
+          <div class="t-step" onclick="sendAction({action:'set_climate_temp',thermostat_id:'${esc(t.id)}',temperature:${Math.min(t.max_temp, t.target + 1)}})">+</div>
+        </div>
+        <div class="grid3">
+          ${["heat","cool","heat_cool"].map(m => `<div class="btn" style="${t.mode===m?"border-color:var(--cyan);background:#0C2938":""}" onclick="sendAction({action:'set_climate_mode',thermostat_id:'${esc(t.id)}',mode:'${m}'})">${m==="heat_cool"?"AUTO":m.toUpperCase()}</div>`).join("")}
+        </div>
+      </div>
+    `).join("") + ((ut.has_power || ut.has_water) ? `
+      <div class="grid2">
+        <div class="card"><div class="card-title">Power &amp; TOU</div><div style="font-size:17px;font-weight:900;color:var(--cyan)">${ut.power_watts} W · ${esc(ut.tou_tier)}</div><div style="font-size:12px;color:#CBD5E1">UPS: ${ut.ups_pct}%</div></div>
+        <div class="card"><div class="card-title">Water Flow</div><div style="font-size:17px;font-weight:900;color:${ut.water_leak?"#EF4444":"#4ADE80"}">${ut.water_gpm} GPM</div><div style="font-size:12px;color:#CBD5E1">Today: ${ut.water_today_gal} gal</div></div>
+      </div>` : "");
+  } else if (subPage === 4) {
+    mv.innerHTML = `
+      <div class="card">
+        <div class="card-title">Home Assistant Assist</div>
+        <div style="font-size:13.5px;color:#7DD3FC;margin-bottom:10px">${esc((state.voice && state.voice.reply) || "Ready for voice or quick Assist commands.")}</div>
+        <div class="grid3">
+          <div class="btn" onclick="sendAction({action:'voice_text',text:'What lights or doors are open?'})">Status</div>
+          <div class="btn" onclick="sendAction({action:'voice_text',text:'Lock all doors'})">Lock All</div>
+          <div class="btn" style="border-color:var(--cyan)" onclick="triggerSpeak()">🎙️ Speak</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Panel Info</div>
+        <div style="font-size:12.5px;color:#CBD5E1;line-height:1.5">Role: <b>${esc(state.badge || PANEL_ID)}</b><br>Hub: <b>${esc(HUB_URL)}</b><br>Zero Home Assistant credentials stored on panel.</div>
+      </div>
+    `;
+  } else if (subPage === 5) {
+    const cams = state.cameras || [];
+    mv.innerHTML = cams.map(c => `
+      <div class="card" style="padding:7px" onclick="openCamModal('${esc(c.slug)}', false)">
+        <div class="card-title" style="margin-bottom:5px">${esc(c.title)} · Tap Fullscreen</div>
+        <img src="${HUB_URL}/v1/panel/cam/${encodeURIComponent(c.slug)}.jpg?t=${Math.floor(Date.now()/1400)}" style="width:100%;border-radius:10px;display:block" alt="" />
+      </div>
+    `).join("") || `<div class="card">No cameras configured in hub_config.json.</div>`;
+  }
+}
+
+async function pollState() {
+  try {
+    const r = await fetch(`${HUB_URL}/v1/panel/state?panel=${encodeURIComponent(PANEL_ID)}`);
+    const d = await r.json();
+    if (!d || !d.ok) return;
+    state = d;
+    if (typeof d.slider_pair === "number" && Date.now() - lastTouchMs > 2500) {
+      localPair = d.slider_pair;
+    }
+    if (d.auto_motion_popup && d.motion_alert && d.motion_alert.active) {
+      const seq = d.motion_alert.seq || 0;
+      if (seq !== dismissedAlertSeq && (!modalOpen || seq !== lastAlertSeq)) {
+        lastAlertSeq = seq;
+        if (inScreensaver) exitScreensaver();
+        openCamModal(d.motion_alert.cam || d.default_camera, true);
+      }
+    } else if (modalIsAlert && (!d.motion_alert || !d.motion_alert.active)) {
+      closeCamModal();
+    }
+
+    const idleMs = Date.now() - lastTouchMs;
+    if (!modalOpen && d.ambient && d.ambient.photos_enabled && d.ambient.wash_active && idleMs > 45000) {
+      if (!inScreensaver) {
+        inScreensaver = true;
+        subPage = 0; localPair = 0;
+        document.getElementById("screensaver").style.display = "block";
+        if (window.UnifiedPanelBridge && window.UnifiedPanelBridge.setAmbientScreenState) {
+          window.UnifiedPanelBridge.setAmbientScreenState(true, 0.20);
+        }
+      }
+      advanceScreensaver();
+    }
+    if (!inScreensaver) render();
+  } catch (_e) {}
+}
+
+setInterval(pollState, 900);
+setInterval(() => { if (modalOpen) refreshModalCam(); }, 320);
+pollState();
+</script>
+</body>
+</html>

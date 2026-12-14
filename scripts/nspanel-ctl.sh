@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Turnkey SSH installer, status checker, framebuffer screenshotter & stock-UI rollback
-# for Brilliant Smart Home Control panels (1-Gang, 2-Gang, 3-Gang, 4-Gang).
+# for Rooted Brilliant Smart Home Control panels (1-Gang, 2-Gang, 3-Gang, 4-Gang).
 set -euo pipefail
 
 CMD="${1:-help}"
@@ -31,8 +31,8 @@ case "$CMD" in
     install)
         PANEL_ID="${3:-living}"
         HUB_URL="${4:-http://192.168.1.50:8790}"
-        echo "[1/3] Uploading NSPanel QML & backlight helper to root@${PANEL_IP}..."
-        ssh "root@${PANEL_IP}" "mkdir -p /opt/brilliant-nspanel"
+        echo "[1/3] Uploading Unified Wall OS V2 QML & hardware daemon to root@${PANEL_IP}..."
+        ssh "root@${PANEL_IP}" "mkdir -p /opt/brilliant-nspanel/state"
         scp "${REPO_DIR}/panel/brilliant_ns_hw.py" \
             "${REPO_DIR}/panel/brilliant_nspanel.qml" \
             "${REPO_DIR}/panel/launch_nspanel.sh" \
@@ -44,9 +44,11 @@ case "$CMD" in
         ssh "root@${PANEL_IP}" "cat > /etc/brilliant-nspanel.env <<ENV
 NSPANEL_ID=${PANEL_ID}
 NSPANEL_HUB_URL=${HUB_URL}
-NSPANEL_ACTIVE_BRIGHTNESS=14
-NSPANEL_IDLE_DAY_BRIGHTNESS=4
-NSPANEL_IDLE_NIGHT_BRIGHTNESS=0
+NSPANEL_TZ=EST5EDT,M3.2.0,M11.1.0
+NSPANEL_DAY_BRIGHTNESS=8
+NSPANEL_SLIDER_DISPATCH=1
+NSPANEL_SLIDER_SWAP_SIDES=auto
+NSPANEL_SLIDER_INVERT_Y=0
 ENV
 chmod 600 /etc/brilliant-nspanel.env
 chmod +x /opt/brilliant-nspanel/brilliant_ns_hw.py /opt/brilliant-nspanel/launch_nspanel.sh
@@ -58,12 +60,14 @@ chmod +x /opt/brilliant-nspanel/brilliant_ns_hw.py /opt/brilliant-nspanel/launch
             systemctl enable --now brilliant-nspanel.service && \
             sleep 3 && \
             systemctl is-active brilliant-nspanel.service message_bus.service"
-        echo "Done! NSPanel UI is live on ${PANEL_IP} (role=${PANEL_ID})."
+        echo "Done! Unified Wall OS V2 is live on ${PANEL_IP} (role=${PANEL_ID})."
         ;;
 
     restore-stock)
         echo "Restoring stock Brilliant switch_ui_app.service on root@${PANEL_IP}..."
         ssh "root@${PANEL_IP}" "systemctl disable --now brilliant-nspanel.service || true; \
+            umount -l /sys/class/graphics/fb0/blank 2>/dev/null || true; \
+            umount -l /sys/class/backlight/backlight_lcd/brightness 2>/dev/null || true; \
             systemctl enable --now switch_ui_app.service && \
             sleep 2 && \
             systemctl is-active switch_ui_app.service message_bus.service"
